@@ -1,0 +1,1 @@
+alert ip any any -> any any (msg:"ML behavioural: traffic from host flagged by in-engine model"; requires: keyword ml.score; ml.score:>=0.864; threshold:type limit, track by_src, count 1, seconds 300; classtype:misc-attack; sid:9000010; rev:2;)

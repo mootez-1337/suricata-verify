@@ -1,0 +1,30 @@
+requires:
+  min-version: 9.0.0
+  # ml-detect is an optional plugin: ./configure --enable-ml-detect
+  script:
+    - test -f plugins/ml-detect/.libs/ml-detect.so
+
+args:
+  - -k none
+  - --runmode single
+  - --set plugins.0=${SRCDIR}/plugins/ml-detect/.libs/ml-detect.so
+
+checks:
+  - filter:
+      count: 303
+      match:
+        event_type: flow
+        ml.model: own-gbdt-eve-v2
+        has-key: [ml.score, ml.label]
+  - filter:
+      count: 0
+      match:
+        event_type: flow
+        src_ip: 10.0.0.10
+        ml.label: anomalous
+  - shell:
+      args: jq -s '[.[] | select(.event_type == "flow" and .src_ip == "10.0.0.66" and .ml.label != "normal")] | length >= 240' eve.json
+      expect: "true"
+  - shell:
+      args: jq -s '[.[] | select(.event_type == "flow" and .src_ip == "10.0.0.66" and .ml.label == "anomalous")] | length >= 10' eve.json
+      expect: "true"

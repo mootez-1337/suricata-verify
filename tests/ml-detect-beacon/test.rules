@@ -1,0 +1,1 @@
+alert ip any any -> any any (msg:"ML behavioural: beaconing from host"; requires: keyword ml.detector; ml.detector:beacon; threshold:type limit, track by_src, count 1, seconds 300; classtype:trojan-activity; sid:9000012; rev:1;)

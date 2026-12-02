@@ -1,0 +1,43 @@
+requires:
+  min-version: 9.0.0
+  # ml-detect is an optional plugin: ./configure --enable-ml-detect
+  script:
+    - test -f plugins/ml-detect/.libs/ml-detect.so
+
+args:
+  - -k none
+  - --runmode single
+  - --set plugins.0=${SRCDIR}/plugins/ml-detect/.libs/ml-detect.so
+
+checks:
+  - filter:
+      count: 31
+      match:
+        event_type: dns
+        src_ip: 10.0.0.30
+        dns.type: request
+        ml.detector: dns_tunnel
+        ml.domain: evil-c2.net
+  - filter:
+      count: 1
+      match:
+        event_type: dns
+        ml.detector: dns_tunnel
+        ml.queries_in_window: 30
+  - filter:
+      count: 0
+      match:
+        event_type: dns
+        src_ip: 10.0.0.31
+        ml.detector: dns_tunnel
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_ip: 10.0.0.30
+        alert.signature_id: 9000011
+        ml.src_host_detectors: [dns_tunnel]
+  - filter:
+      count: 1
+      match:
+        event_type: alert

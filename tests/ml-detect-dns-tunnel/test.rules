@@ -1,0 +1,1 @@
+alert ip any any -> any any (msg:"ML behavioural: DNS tunnelling from host"; requires: keyword ml.detector; ml.detector:dns_tunnel; threshold:type limit, track by_src, count 1, seconds 300; classtype:policy-violation; sid:9000011; rev:1;)

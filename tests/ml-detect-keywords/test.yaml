@@ -1,0 +1,15 @@
+requires:
+  min-version: 9.0.0
+  # ml-detect is an optional plugin: ./configure --enable-ml-detect
+  script:
+    - test -f plugins/ml-detect/.libs/ml-detect.so
+  pcap: false
+
+args:
+  - --engine-analysis
+  - --set plugins.0=${SRCDIR}/plugins/ml-detect/.libs/ml-detect.so
+
+checks:
+  - shell:
+      args: grep -c "9 rules successfully loaded, 0 rules failed" suricata.log
+      expect: 1

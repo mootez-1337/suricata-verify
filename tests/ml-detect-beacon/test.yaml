@@ -1,0 +1,39 @@
+requires:
+  min-version: 9.0.0
+  # ml-detect is an optional plugin: ./configure --enable-ml-detect
+  script:
+    - test -f plugins/ml-detect/.libs/ml-detect.so
+
+args:
+  - -k none
+  - --runmode single
+  - --set plugins.0=${SRCDIR}/plugins/ml-detect/.libs/ml-detect.so
+  - --set ml-detect.beacon.min-sizes=0
+
+checks:
+  - filter:
+      count: 5
+      match:
+        event_type: flow
+        src_ip: 10.0.0.32
+        dest_port: 8080
+        ml.detector: beacon
+        ml.beacon.flows.__gte: 8
+        ml.beacon.interval_cv.__lte: 0.25
+  - filter:
+      count: 0
+      match:
+        event_type: flow
+        src_ip: 10.0.0.33
+        ml.detector: beacon
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_ip: 10.0.0.32
+        alert.signature_id: 9000012
+        ml.src_host_detectors: [beacon]
+  - filter:
+      count: 1
+      match:
+        event_type: alert
