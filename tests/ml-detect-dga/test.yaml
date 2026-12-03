@@ -1,0 +1,47 @@
+requires:
+  min-version: 9.0.0
+  # ml-detect is an optional plugin: ./configure --enable-ml-detect
+  script:
+    - test -f plugins/ml-detect/.libs/ml-detect.so
+
+args:
+  - -k none
+  - --runmode single
+  - --set plugins.0=${SRCDIR}/plugins/ml-detect/.libs/ml-detect.so
+
+checks:
+  # the 10th distinct DGA domain from .30 and every one after it is annotated (6 of 15)
+  - filter:
+      count: 6
+      match:
+        event_type: dns
+        src_ip: 10.0.0.30
+        dns.type: request
+        ml.detector: dga
+  - filter:
+      count: 1
+      match:
+        event_type: dns
+        src_ip: 10.0.0.30
+        ml.detector: dga
+        ml.domains_in_window: 10
+  # the benign client is never annotated
+  - filter:
+      count: 0
+      match:
+        event_type: dns
+        src_ip: 10.0.0.31
+        ml.detector: dga
+  # one alert, on the DGA host, from the threshold
+  - filter:
+      count: 1
+      match:
+        event_type: alert
+        src_ip: 10.0.0.30
+        alert.signature_id: 9000013
+  - filter:
+      count: 0
+      match:
+        event_type: alert
+        alert.signature_id: 9000013
+        src_ip: 10.0.0.31

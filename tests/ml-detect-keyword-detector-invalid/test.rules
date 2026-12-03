@@ -1,1 +1,1 @@
-alert ip any any -> any any (msg:"unknown detector"; ml.detector:dga; sid:1;)
+alert ip any any -> any any (msg:"unknown detector"; ml.detector:portscan; sid:1;)

@@ -13,5 +13,5 @@ exit-code: 1
 
 checks:
   - shell:
-      args: 'grep -qF ''ml.detector: invalid argument "dga"'' suricata.log && echo found'
+      args: 'grep -qF ''ml.detector: invalid argument "portscan"'' suricata.log && echo found'
       expect: found

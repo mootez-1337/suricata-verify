@@ -1,0 +1,1 @@
+alert ip any any -> any any (msg:"ML behavioural: DGA from host"; requires: keyword ml.detector; ml.detector:dga; threshold:type limit, track by_src, count 1, seconds 300; classtype:trojan-activity; metadata:source ml-detect, detector dga; sid:9000013; rev:1;)
